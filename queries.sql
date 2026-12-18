@@ -18,3 +18,18 @@ INNER JOIN users AS u ON b.attendee_id = u.id
 ORDER BY b.id ASC;
 
 
+-- Query 2: Find events that have never received any booking.
+-- NOT EXISTS checks whether an event has no matching record in the bookings table.
+-- Events with cancelled bookings are also excluded because they have booking history.
+
+SELECT
+    e.id AS event_id,
+    e.title,
+    e.category
+FROM events AS e
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM bookings AS b
+    WHERE b.event_id = e.id
+)
+ORDER BY e.id ASC;
