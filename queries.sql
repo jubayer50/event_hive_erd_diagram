@@ -21,7 +21,6 @@ ORDER BY b.id ASC;
 -- Query 2: Find events that have never received any booking.
 -- NOT EXISTS checks whether an event has no matching record in the bookings table.
 -- Events with cancelled bookings are also excluded because they have booking history.
-
 SELECT
     e.id AS event_id,
     e.title,
@@ -38,7 +37,6 @@ ORDER BY e.id ASC;
 -- Query 3: Find available tech events starting on or after
 -- 1 February 2027 at 09:00 AM (Dhaka time, UTC+06:00).
 -- Only events with at least one available seat are included.
-
 SELECT
     id AS event_id,
     title,
@@ -49,3 +47,22 @@ WHERE category = 'tech'
     AND available_seats >= 1
     AND date >= '2027-02-01 09:00:00+06'
 ORDER BY date ASC, id ASC;
+
+
+-- Query 4: Calculate confirmed bookings, total tickets sold,
+-- and total revenue for each event.
+-- Show only events with more than two confirmed bookings.
+-- Keep events with the same title separate using event ID.
+SELECT
+    e.id AS event_id,
+    e.title,
+    COUNT(b.id) AS confirmed_bookings,
+    SUM(b.tickets_booked) AS tickets_sold,
+    SUM(b.total_price) AS revenue
+FROM events AS e
+INNER JOIN bookings AS b ON e.id = b.event_id
+WHERE b.status = 'confirmed'
+GROUP BY e.id, e.title
+HAVING COUNT(b.id) > 2
+ORDER BY revenue DESC, event_id ASC;
+
